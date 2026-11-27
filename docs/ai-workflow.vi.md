@@ -74,13 +74,13 @@ spec (docs/01–06) ─► agent đọc spec và code, liệt kê chỗ thiếu 
 
 | Bước | Agent | Tôi | Ghi lại |
 | :-- | :-- | :-- | :-- |
-| 1. Đọc | Đọc spec, báo cáo gần nhất và phần code mà tính năng sẽ động tới; liệt kê chỗ tài liệu mâu thuẫn với nhau hoặc với code | Giao tính năng | Danh sách chỗ thiếu |
-| 2. Hỏi | Biến mỗi điểm chưa rõ thành một câu hỏi, kèm các phương án và hệ quả của từng phương án | Chọn | Bảng "Bạn đã chọn" trong báo cáo; một quyết định có đánh số trong tài liệu 06 |
-| 3. Tài liệu trước | Cập nhật service, schema, hợp đồng API, tính năng và phân quyền | Duyệt | Tài liệu được sửa trước khi có code |
-| 4. Build | Migration, entity, service dựa trên các module dùng chung, controller và DTO; màn hình frontend dựa trên type được sinh | — | Code |
-| 5. Chứng minh | Chạy mọi bước kiểm tra trong Definition of Done và sửa chỗ fail | — | Số lượng test, số mutation bị bắt, vấn đề phát hiện |
-| 6. Dừng | Viết báo cáo rồi chờ, trên branch của vòng | Đọc báo cáo và toàn bộ diff (phần 6); trả lại hoặc mở pull request | Mỗi vòng một báo cáo |
-| 7. Merge | — | Merge khi pull request có CI xanh; backend trước, frontend sau | Các commit đã merge, có link trong báo cáo |
+| 1.&nbsp;Đọc | Đọc spec, báo cáo gần nhất và phần code mà tính năng sẽ động tới; liệt kê chỗ tài liệu mâu thuẫn với nhau hoặc với code | Giao tính năng | Danh sách chỗ thiếu |
+| 2.&nbsp;Hỏi | Biến mỗi điểm chưa rõ thành một câu hỏi, kèm các phương án và hệ quả của từng phương án | Chọn | Bảng "Bạn đã chọn" trong báo cáo; một quyết định có đánh số trong tài liệu 06 |
+| 3.&nbsp;Tài&nbsp;liệu&nbsp;trước | Cập nhật service, schema, hợp đồng API, tính năng và phân quyền | Duyệt | Tài liệu được sửa trước khi có code |
+| 4.&nbsp;Build | Migration, entity, service dựa trên các module dùng chung, controller và DTO; màn hình frontend dựa trên type được sinh | — | Code |
+| 5.&nbsp;Chứng&nbsp;minh | Chạy mọi bước kiểm tra trong Definition of Done và sửa chỗ fail | — | Số lượng test, số mutation bị bắt, vấn đề phát hiện |
+| 6.&nbsp;Dừng | Viết báo cáo rồi chờ, trên branch của vòng | Đọc báo cáo và toàn bộ diff (phần 6); trả lại hoặc mở pull request | Mỗi vòng một báo cáo |
+| 7.&nbsp;Merge | — | Merge khi pull request có CI xanh; backend trước, frontend sau | Các commit đã merge, có link trong báo cáo |
 
 Tôi kiểm soát ở bước 2, 3, 6 và 7.
 

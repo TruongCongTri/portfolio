@@ -74,13 +74,13 @@ spec (docs/01–06) ─► agent reads the spec and the code, lists gaps and ope
 
 | Step | The agent | Me | Written down |
 | :-- | :-- | :-- | :-- |
-| 1. Read | Reads the spec, the last report and the code the feature touches; lists where the docs disagree with each other or with the code | Ask for the feature | Gap list |
-| 2. Ask | Turns each open point into a question with options and their consequences | Choose | A "What you chose" table in the report; a numbered decision in doc 06 |
-| 3. Docs first | Updates services, schema, API contract, features and permissions | Approve | Doc changes land before any code |
-| 4. Build | Migration, entities, services on the shared modules, controllers and DTOs; frontend screens on generated types | — | Code |
-| 5. Prove | Runs every Definition of Done check and fixes what fails | — | Test counts, mutations caught, problems found |
-| 6. Stop | Writes the report, then waits on the round's branch | Read the report and the whole diff (section 6); send back or open the pull request | One report per round |
-| 7. Merge | — | Merge once the pull request's CI is green; backend before frontend | Merged commits, linked from the report |
+| 1.&nbsp;Read | Reads the spec, the last report and the code the feature touches; lists where the docs disagree with each other or with the code | Ask for the feature | Gap list |
+| 2.&nbsp;Ask | Turns each open point into a question with options and their consequences | Choose | A "What you chose" table in the report; a numbered decision in doc 06 |
+| 3.&nbsp;Docs&nbsp;first | Updates services, schema, API contract, features and permissions | Approve | Doc changes land before any code |
+| 4.&nbsp;Build | Migration, entities, services on the shared modules, controllers and DTOs; frontend screens on generated types | — | Code |
+| 5.&nbsp;Prove | Runs every Definition of Done check and fixes what fails | — | Test counts, mutations caught, problems found |
+| 6.&nbsp;Stop | Writes the report, then waits on the round's branch | Read the report and the whole diff (section 6); send back or open the pull request | One report per round |
+| 7.&nbsp;Merge | — | Merge once the pull request's CI is green; backend before frontend | Merged commits, linked from the report |
 
 My gates are steps 2, 3, 6 and 7.
 
