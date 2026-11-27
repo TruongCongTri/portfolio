@@ -100,3 +100,35 @@
 .pill:hover .arrow {
   transform: translate(2px, -2px);
 }
+
+/* Busy (button mode): keeps its look, stops taking clicks */
+.loading {
+  cursor: progress;
+}
+
+.spinner {
+  width: 0.85em;
+  height: 0.85em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: pill-spin 0.7s linear infinite;
+}
+
+@keyframes pill-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: pill-pulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes pill-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}

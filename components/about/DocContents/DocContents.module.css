@@ -1,0 +1,102 @@
+/* Reading progress, pinned to the top edge above the header */
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+}
+
+.barFill {
+  height: 100%;
+  background: var(--color-fg);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* Contents: a list above the text on small screens, a sticky column beside it on wide ones */
+.toc {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 1024px) {
+  .toc {
+    position: sticky;
+    top: 7rem;
+    max-height: calc(100vh - 9rem);
+    overflow-y: auto;
+  }
+}
+
+.title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.percent {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* The rail on the left fills as the doc is read */
+.list {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--color-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-fg);
+  transform: scaleY(0);
+  transform-origin: center top;
+}
+
+/* No browser counter: the labels carry the doc's own section numbers ("Summary" has none) */
+.list ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.link {
+  display: block;
+  color: var(--color-muted);
+  transition: color 0.3s;
+}
+
+.read {
+  color: var(--color-subtle);
+}
+
+.active {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.link:hover {
+  color: var(--color-fg);
+}

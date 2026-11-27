@@ -50,6 +50,11 @@
   padding-top: 0.4rem;
 }
 
+/* Link to /about/ai-workflow, under the last paragraph */
+.aiLink {
+  margin-top: 0.6rem;
+}
+
 /* Portrait (cut-out) on a soft tint; stacked on small screens, it keeps a 4:5 frame */
 .portrait {
   aspect-ratio: 4 / 5;

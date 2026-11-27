@@ -1,0 +1,51 @@
+/* Same look as the menu button, smaller, centred under it on the same right-hand axis (80px button at 1.5rem) */
+.button {
+  position: fixed;
+  right: calc(1.5rem + 12px);
+  bottom: 2rem;
+  z-index: 60;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #1c1c1c;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  color: #f3f3f3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  transition: border-color 0.45s var(--ease-out-expo), color 0.45s var(--ease-out-expo);
+  /* Hidden until GSAP reveals it */
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* A light fill wipes up from the bottom and the arrow inverts */
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #f3f3f3;
+  transform: translateY(101%);
+  transition: transform 0.5s var(--ease-out-expo);
+}
+
+.button:hover::before {
+  transform: translateY(0);
+}
+
+.button:hover {
+  border-color: #1c1c1c;
+  color: #1c1c1c;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 3px;
+}
+
+/* No CSS transform on the arrow: useMagnetic moves it with GSAP */

@@ -137,6 +137,20 @@ export const en = {
       },
     ],
   },
+  aiWorkflow: {
+    /** Short label: page <title> and the link on /about. */
+    label: 'AI workflow',
+    description: 'How I work with AI coding agents on NestJS and Next.js projects: repository setup, the loop for each feature, keeping the agent honest, tests before release, token cost and AI features.',
+    contents: 'Contents',
+    backToTop: 'Back to top',
+    /** Shown above the English text on a page whose language has no translation yet. */
+    translationPending: '',
+    download: 'Download',
+    downloadEn: 'English',
+    downloadVi: 'Tiếng Việt',
+    downloading: 'Downloading',
+    downloadFailed: 'Not available yet',
+  },
   work: {
     title: 'Products built with craft and care',
     archive: 'Archive',

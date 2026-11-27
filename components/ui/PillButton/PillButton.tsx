@@ -23,6 +23,8 @@ type PillButtonProps = {
   /** Drift toward the cursor while hovered. */
   magnetic?: boolean;
   external?: boolean;
+  /** Button mode only: shows a spinner, disables the button and sets aria-busy. */
+  loading?: boolean;
   ariaLabel?: string;
   /** Native tooltip. */
   title?: string;
@@ -39,6 +41,7 @@ export default function PillButton({
   arrow = false,
   magnetic = false,
   external = false,
+  loading = false,
   ariaLabel,
   title,
 }: PillButtonProps) {
@@ -46,11 +49,12 @@ export default function PillButton({
 
   useMagnetic(ref, { enabled: magnetic, inner: `.${styles.label}`, innerStrength: 0.12 });
 
-  const className = `${styles.pill} ${styles[variant]} ${styles[size]}`;
+  const className = `${styles.pill} ${styles[variant]} ${styles[size]}${loading ? ` ${styles.loading}` : ''}`;
   const a11y = { 'aria-label': ariaLabel, title };
   const content = (
     <span className={styles.label}>
       {children}
+      {loading && <span className={styles.spinner} aria-hidden />}
       {count !== undefined && <sup className={styles.count}>{count}</sup>}
       {arrow && (
         <span className={styles.arrow} aria-hidden>
@@ -62,7 +66,15 @@ export default function PillButton({
 
   if (!href) {
     return (
-      <button ref={ref as React.Ref<HTMLButtonElement>} type={type} className={className} onClick={onClick} {...a11y}>
+      <button
+        ref={ref as React.Ref<HTMLButtonElement>}
+        type={type}
+        className={className}
+        onClick={onClick}
+        disabled={loading}
+        aria-busy={loading || undefined}
+        {...a11y}
+      >
         {content}
       </button>
     );

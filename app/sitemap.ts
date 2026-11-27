@@ -9,6 +9,7 @@ export const dynamic = 'force-static';
 const pages: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] }[] = [
   { path: '/', priority: 1, changeFrequency: 'monthly' },
   { path: '/about', priority: 0.8, changeFrequency: 'yearly' },
+  { path: '/about/ai-workflow', priority: 0.6, changeFrequency: 'yearly' },
   { path: '/work', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/work/archive', priority: 0.5, changeFrequency: 'yearly' },
   ...projectSlugs.map((slug) => ({ path: `/work/${slug}`, priority: 0.7, changeFrequency: 'yearly' as const })),

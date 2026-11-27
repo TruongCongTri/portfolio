@@ -1,12 +1,17 @@
-import { getT } from '@/lib/i18n/server';
+import { localizePath } from '@/lib/i18n/config';
+import { getDictionary } from '@/lib/i18n/dictionaries';
+import { getLocale } from '@/lib/i18n/server';
 import { r2Image } from '@/lib/r2Images';
 import { site } from '@/lib/site';
 import SplitReveal from '@/components/ui/SplitReveal/SplitReveal';
 import ParallaxImage from '@/components/ui/ParallaxImage/ParallaxImage';
+import PillButton from '@/components/ui/PillButton/PillButton';
 import styles from './AboutIntro.module.css';
 
 export default async function AboutIntro() {
-  const t = (await getT()).about;
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  const t = dict.about;
 
   return (
     <section className={styles.intro}>
@@ -39,6 +44,11 @@ export default async function AboutIntro() {
                 {paragraph}
               </SplitReveal>
             ))}
+            <div className={styles.aiLink}>
+              <PillButton href={localizePath(locale, '/about/ai-workflow')} arrow magnetic>
+                {dict.aiWorkflow.label}
+              </PillButton>
+            </div>
           </div>
           <ParallaxImage
             src={r2Image('portrait-02').src}

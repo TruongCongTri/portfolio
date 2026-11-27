@@ -91,6 +91,12 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Selected text: baby blue in both themes, with dark text so it stays readable on it */
+::selection {
+  background: #89cff0;
+  color: #111111;
+}
+
 body {
   background-color: var(--color-bg);
   transition: color 0.3s;
