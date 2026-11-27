@@ -118,6 +118,7 @@ export default function PageTransition() {
     const labelFor = (path: string) => {
       const bare = path.replace(new RegExp(`^/${locale}`), '') || '/';
       if (bare === '/' || bare.startsWith('/#')) return t.nav.home;
+      if (bare.startsWith('/about/ai-workflow')) return t.aiWorkflow.label;
       if (bare.startsWith('/about')) return t.nav.about;
       if (/^\/work\/archive\/?$/.test(bare)) return t.work.archive;
       const slug = bare.match(/^\/work\/([^/?#]+)/)?.[1];

@@ -141,8 +141,9 @@ export const vi: Dictionary = {
   },
   aiWorkflow: {
     label: 'Quy trình AI',
-    description: 'Cách tôi làm việc cùng AI coding agent trên dự án NestJS và Next.js: thiết lập repository, quy trình cho từng tính năng, kiểm chứng kết quả của AI, kiểm thử trước khi phát hành, chi phí token và tính năng AI.',
+    description: 'Cách tôi làm việc cùng AI coding agent trên dự án NestJS và Next.js: quy trình cho từng tính năng, review từng diff, giữ secret và production ngoài tầm với của agent, và test trên dữ liệu test riêng.',
     contents: 'Mục lục',
+    readingProgress: 'Tiến độ đọc',
     backToTop: 'Lên đầu trang',
     translationPending: 'Bản tiếng Việt đang được cập nhật, dưới đây là nội dung bằng tiếng Anh.',
     download: 'Tải xuống',

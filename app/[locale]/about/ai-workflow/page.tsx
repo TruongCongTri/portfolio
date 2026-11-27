@@ -67,7 +67,7 @@ export default async function AiWorkflowPage() {
         </header>
 
         <div className={styles.layout}>
-          <DocContents sections={doc.sections} targetId={DOC_ID} title={t.contents} lang={doc.lang} />
+          <DocContents sections={doc.sections} targetId={DOC_ID} title={t.contents} progressLabel={t.readingProgress} lang={doc.lang} />
 
           <div id={DOC_ID} className={styles.content}>
             {fellBack && t.translationPending && <p className={styles.notice}>{t.translationPending}</p>}

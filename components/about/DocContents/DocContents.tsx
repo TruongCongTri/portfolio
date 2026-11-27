@@ -9,6 +9,8 @@ type DocContentsProps = {
   /** id of the element wrapping the doc: reading progress runs from its top to its bottom. */
   targetId: string;
   title: string;
+  /** Accessible name of the reading-progress bar. */
+  progressLabel: string;
   /** Language of the section labels. */
   lang?: string;
 };
@@ -20,7 +22,7 @@ const ACTIVE_LINE = 0.3;
  * Contents list that follows the reader: highlights the section in view, fills a rail beside the
  * list, and drives a thin reading-progress bar pinned to the top of the viewport.
  */
-export default function DocContents({ sections, targetId, title, lang }: DocContentsProps) {
+export default function DocContents({ sections, targetId, title, progressLabel, lang }: DocContentsProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [percent, setPercent] = useState(0);
   const barRef = useRef<HTMLDivElement>(null);
@@ -33,7 +35,21 @@ export default function DocContents({ sections, targetId, title, lang }: DocCont
       .map((s) => document.getElementById(s.id))
       .filter((el): el is HTMLElement => el !== null);
 
+    // Section currently in the URL, so the address is only rewritten when the section changes.
+    let hashId: string | null = decodeURIComponent(window.location.hash.slice(1)) || null;
+    const syncHash = (id: string | null) => {
+      if (id === hashId) return;
+      hashId = id;
+      const { pathname, search } = window.location;
+      // replaceState, not pushState: reading shouldn't fill the back button's history. Keeps Next's
+      // router state (history.state) intact.
+      window.history.replaceState(window.history.state, '', `${pathname}${search}${id ? `#${id}` : ''}`);
+    };
+
     let frame = 0;
+    // The first check runs before the browser has jumped to a #section in the address: only touch the
+    // hash once a scroll has happened, so deep links survive.
+    let scrolled = false;
     const update = () => {
       frame = 0;
       const vh = window.innerHeight;
@@ -55,17 +71,22 @@ export default function DocContents({ sections, targetId, title, lang }: DocCont
       // At the very end the last section may be too short to reach the line: count it as read.
       if (progress >= 1 && headings.length) current = headings[headings.length - 1].id;
       setActiveId(current);
+      if (scrolled) syncHash(current);
     };
 
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    const onScroll = () => {
+      scrolled = true;
+      schedule();
+    };
 
     update();
-    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
-      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', schedule);
       cancelAnimationFrame(frame);
     };
@@ -78,7 +99,7 @@ export default function DocContents({ sections, targetId, title, lang }: DocCont
       <div
         className={styles.bar}
         role="progressbar"
-        aria-label={title}
+        aria-label={progressLabel}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}

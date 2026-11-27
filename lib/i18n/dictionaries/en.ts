@@ -139,9 +139,10 @@ export const en = {
   },
   aiWorkflow: {
     /** Short label: page <title> and the link on /about. */
-    label: 'AI workflow',
-    description: 'How I work with AI coding agents on NestJS and Next.js projects: repository setup, the loop for each feature, keeping the agent honest, tests before release, token cost and AI features.',
+    label: 'AI Workflow',
+    description: 'How I work with AI coding agents on NestJS and Next.js projects: the loop for each feature, reviewing every diff, keeping secrets and production out of reach, and testing on dedicated test data.',
     contents: 'Contents',
+    readingProgress: 'Reading progress',
     backToTop: 'Back to top',
     /** Shown above the English text on a page whose language has no translation yet. */
     translationPending: '',

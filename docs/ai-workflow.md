@@ -1,20 +1,22 @@
 # How I work with AI agents on NestJS and Next.js projects
 
-This is how I use AI coding agents on any project with a NestJS backend and a Next.js frontend: what I set up in each repository, the loop I run for every feature, how the two repositories stay in sync, how I check the agent's work, which tests a feature needs before release, how I keep token cost under control, and how I add AI features to a product.
+This is how I use AI coding agents on any project with a NestJS backend and a Next.js frontend: what I set up in each repository, the loop I run for every feature, how the two repositories stay in sync, what I use the agent for, how I check the agent's work and review its code, what the agent is allowed to touch, which tests a feature needs before release, how I keep token cost under control, and how I add AI features to a product.
 
-The split of work is the same on every project. The agent writes the code and the tests. I own the spec, I make the product decisions, and I accept work only on evidence I can re-run.
+The split of work is the same on every project. The agent writes the code and the tests. I own the spec, I make the product decisions, I read every diff before it merges, and I accept work only on evidence I can re-run.
 
-My main agent is Claude Code. The spec and the Definition of Done are files in the repository, so the workflow does not depend on one tool. A few environment rules still live in Claude Code's memory; moving them into an `AGENTS.md` in each repository is the first of the next steps in section 7. The examples are real incidents from my own work.
+My main agent is Claude Code. The spec and the Definition of Done are files in the repository, so the workflow does not depend on one tool. A few environment rules still live in Claude Code's memory; moving them into an `AGENTS.md` in each repository is the first of the next steps in section 9.
 
-## Summary against the requirement (Working with AI)
+## At a glance
 
-| # | Requirement | How I meet it | Section |
+| # | Skill | How I do it | Section |
 | :-- | :-- | :-- | :-- |
 | 1 | Working with AI coding agents: understanding a codebase, planning, generating code, generating tests, tracing root causes | A fixed loop per feature: the agent reads the spec and the code, asks the open questions, updates the docs, builds, tests and reports. One session covers both repositories, and each root cause is written up with the test that guards it | 2, 3, 4 |
 | 2 | Understanding AI's strengths and weaknesses: guarding against hallucination, verifying with real code and tests | Known failure modes, each with a counter: the spec as the source of truth, the framework's own docs, tests that are themselves tested (mutation checks), and every mistake turned into a written rule | 5 |
-| 3 | Writing automated tests (unit / integration) before release | A test matrix from unit to load on real infrastructure, where every business rule has a test that fails when the rule breaks; a mutation check per module; CI on every push | 6 |
-| 4 | Applying AI to my own workflow to maximise speed and quality | The same repository kit on every project, context kept in files, small rounds with one report each, isolated test stacks, fakes for every external provider, and models and effort matched to the task to control token cost | 1, 7 |
-| 5 | Automation and AI features: extracting information from images, suggesting customer-care scripts, optimising marketing | A design: one AI gateway in NestJS and review screens in Next.js, with schema validation, human approval, failure handling and evals before release. Not shipped yet; the first slice is planned | 8 |
+| 3 | Reviewing AI-written code before it merges | Every diff read against the spec and a checklist, tests first and sensitive paths line by line; one branch per round, and a pull request with green CI before anything reaches `main` | 6 |
+| 4 | Using AI agents safely | No secrets, production access or real customer data within the agent's reach; what it may run is set by allow, ask and deny rules committed with the repository | 7 |
+| 5 | Writing automated tests (unit / integration) before release | A test matrix from unit to load on real infrastructure, every suite on its own test database rather than the development one; every business rule has a test that fails when the rule breaks; a mutation check per module; CI on every push | 8 |
+| 6 | Applying AI to my own workflow to maximise speed and quality | The same repository kit on every project, context kept in files, small rounds with one report each, isolated test stacks, fakes for every external provider, and models and effort matched to the task to control token cost | 1, 9 |
+| 7 | Automation and AI features: extracting information from images, suggesting customer-care scripts, optimising marketing | A design: one AI gateway in NestJS and review screens in Next.js, with schema validation, human approval and failure handling | 10 |
 
 ## 1. What I set up in every repository
 
@@ -34,19 +36,19 @@ modules-docs/                  one completion report per round
 | Piece | NestJS repository | Next.js repository | Why it exists |
 | :-- | :-- | :-- | :-- |
 | Spec | `docs/01–06` | None of its own: the agent reads the backend's spec (section 3) | One source of truth; copies drift |
-| Agent rules | `AGENTS.md` with the stack, the conventions and the environment rules; `CLAUDE.md` as a one-line pointer to it | The same, plus the block `next dev` writes into `AGENTS.md`: read the docs bundled with the installed Next.js before coding | Rules live in the repository, not in one tool |
+| Agent rules | `AGENTS.md` with the stack, the conventions and the environment rules; `CLAUDE.md` as a one-line pointer to it; `.claude/settings.json` with what the agent may run and read (section 7) | The same, plus the block `next dev` writes into `AGENTS.md`: read the docs bundled with the installed Next.js before coding | Rules live in the repository, not in one tool |
 | Contract | DTOs produce the OpenAPI document | Types generated from it, committed, never edited by hand | Backend and frontend cannot drift apart |
 | Server boundary | Guards, pipes and services: the API decides every rule | For apps with sign-in, BFF route handlers: sessions, token refresh, CSRF, header forwarding | Tokens never reach the browser |
-| Tests | Unit, e2e on real infrastructure, fake third-party servers, a Postman collection, a load harness, and the API test stack the frontend's tests use | Unit, Playwright against that API test stack | Proof instead of claims |
-| CI | Lint, build, unit, e2e, migration drift check, dependency audit, image build | Typecheck, lint, unit, build, dependency audit, image build | Regressions stop at the push |
+| Tests | Unit, e2e on real infrastructure with its own test database, fake third-party servers, a Postman collection, a load harness, and the API test stack the frontend's tests use | Unit, Playwright against that API test stack | Proof instead of claims |
+| CI | Secret scan, lint, build, unit, e2e, migration drift check, dependency audit, image build | Secret scan, typecheck, lint, unit, build, dependency audit, image build | Regressions stop at the push |
 | Reports | `modules-docs/`, one per round, covering both repositories | — | Hand-off notes and evidence |
 
-Where a repository does not have its `AGENTS.md` yet, its rules sit in the build plan and in the agent's memory until they move there (section 7).
+Where a repository does not have its `AGENTS.md` yet, its rules sit in the build plan and in the agent's memory until they move there (section 9).
 
 **Order on a new project:**
 
 1. Docs 01–06 written and approved; the build plan has its Definition of Done before any code exists.
-2. `AGENTS.md` and `CLAUDE.md` in both repositories.
+2. `AGENTS.md`, `CLAUDE.md` and the agent's permission settings in both repositories, and branch protection on `main`.
 3. The supporting layer from doc 01: auth, tenancy, caching, locking, events, storage, audit, one error format. Business modules come after it, so the agent reuses one way of doing each of these instead of inventing a new one per feature.
 4. Docker Compose for the infrastructure, the isolated test stacks and the fake third-party servers.
 5. CI in both repositories.
@@ -67,7 +69,7 @@ spec (docs/01–06) ─► agent reads the spec and the code, lists gaps and ope
    Definition of Done: schema · lint · build · unit · e2e · mutation · live HTTP · browser
                                         │
                                         ▼
-       report in modules-docs/ ─► agent stops ─► I review ─► next feature
+       report in modules-docs/ ─► agent stops ─► I review the diff ─► pull request, green CI ─► merge
 ```
 
 | Step | The agent | Me | Written down |
@@ -77,9 +79,10 @@ spec (docs/01–06) ─► agent reads the spec and the code, lists gaps and ope
 | 3. Docs first | Updates services, schema, API contract, features and permissions | Approve | Doc changes land before any code |
 | 4. Build | Migration, entities, services on the shared modules, controllers and DTOs; frontend screens on generated types | — | Code |
 | 5. Prove | Runs every Definition of Done check and fixes what fails | — | Test counts, mutations caught, problems found |
-| 6. Stop | Writes the report, then waits | Read it; confirm or send back | One report per round |
+| 6. Stop | Writes the report, then waits on the round's branch | Read the report and the whole diff (section 6); send back or open the pull request | One report per round |
+| 7. Merge | — | Merge once the pull request's CI is green; backend before frontend | Merged commits, linked from the report |
 
-My gates are steps 2, 3 and 6.
+My gates are steps 2, 3, 6 and 7.
 
 ### My Definition of Done
 
@@ -89,9 +92,10 @@ A feature is done only when all of these hold. Then the agent stops and waits fo
 - **Reuse:** services use the shared module the spec names for each concern.
 - **Unit tests, behaviour not coverage:** every rule has a test that fails when the rule breaks: boundaries, races, wrong state changes, cross-tenant access, personal data in responses or logs. Tests assert what the client sees: status, error code, error details.
 - **Mutation check:** key rules are broken on purpose and each one turns a test red; the report lists the mutations tried.
-- **E2E on real infrastructure:** every endpoint, every documented status and error code, the permission matrix per role, tenant isolation, idempotency where it is required.
+- **E2E on real infrastructure, in a dedicated test database:** every endpoint, every documented status and error code, the permission matrix per role, tenant isolation, idempotency where it is required.
 - **Live HTTP run:** the running app called over HTTP with real tokens (Postman / newman).
 - **Frontend:** typecheck, unit tests, browser tests on the production build (twice, from a clean database), browser mutants with a control run.
+- **Clean diff:** only what the round needed, on the round's branch: no unrelated changes, no new dependency without a stated reason, and no secrets or real customer data anywhere in code, fixtures or logs.
 - **Close-out:** lint clean, every suite green, the seed runs, docs updated wherever the work found a gap, and a short report.
 
 ### Request templates
@@ -175,7 +179,7 @@ When the frontend needs a field or an endpoint the API does not have:
 2. Change the NestJS DTO or endpoint together with its unit and e2e tests.
 3. Restart the API test stack and regenerate the types in the frontend repository (`npm run api:types`).
 4. Change the frontend against the new types until typecheck and tests pass.
-5. Commit the backend first, then the frontend, and list the change in the round's report.
+5. Merge the backend pull request first, then the frontend one, and list the change in the round's report.
 
 Never hand-edit the generated types, and never paper over a missing field in the BFF.
 
@@ -249,28 +253,90 @@ Three rules sum it up. Nothing is done without a command output I can re-run. A 
 **Standing controls:**
 
 - A Definition of Done made of commands, and a stop after each feature.
-- Real infrastructure in tests, with the app on its production database role. Where row-level security exists, a second suite runs as superuser to prove the application's own checks.
+- Real infrastructure in tests, on dedicated test databases, with the app on its production database role. Where row-level security exists, a second suite runs as superuser to prove the application's own checks.
 - Live HTTP runs, and browser tests run twice from a clean database.
 - Reports that state failures instead of hiding them, for example a report listing 14 Postman failures caused by an unreachable payment sandbox.
 - Rules from past mistakes, loaded in every session.
+- Every diff read before it merges, and hard limits on what the agent can touch (sections 6 and 7).
 - CI on every push.
 
-## 6. Automated tests before release
+## 6. How I review the agent's code
+
+Passing tests show the code does what the tests check; they do not show it is the right code. So I read every diff the agent produces before it is merged, and AI-written code gets the same review as a colleague's, never a lighter one. My rule: I merge only what I could explain line by line.
+
+### Branches, commits and pull requests
+
+1. **One branch per round**, cut from an up-to-date `main` (`feature/<module>` or `fix/<issue>`). The agent never works on `main`.
+2. **Small, logical commits** whose messages say what changed and why, so the history reads like the report. The agent commits on the round's branch; it never pushes to `main`, never force-pushes and never rewrites history (denied in its settings, section 7).
+3. **Review at the stop.** I read the report, the test output and the whole diff against `main`. Anything wrong goes back with the reason and is fixed on the same branch, through the same Definition of Done.
+4. **A pull request for every round.** Its description carries the report's summary and links to it, and CI must be green before it can merge. `main` is protected: no direct pushes, and no merge without a pull request and a green run.
+5. **Backend before frontend.** When a round changes both repositories, the backend pull request merges first, then the frontend one, built on the regenerated types.
+6. **Deploys run from `main` through CI** after a merge, never from a branch or from the machine the agent runs on.
+
+### What I check in every diff
+
+| Check | What I look for | Why |
+| :-- | :-- | :-- |
+| Scope | Only the files the round needed: no unrelated refactors, no deleted or skipped tests, no config changes I did not ask for | Only small, focused diffs can be reviewed properly |
+| Tests first | I read the tests before the code: do they assert what the spec says, and would they fail if the rule broke? The mutation list in the report shows they can | A green suite is only as good as its assertions |
+| Spec match | Every rule in the code traces back to a doc section or a numbered decision; anything else is a guess to question | Agents fill gaps with plausible code (section 5) |
+| Sensitive paths | Auth, permissions, tenant filters, money, migrations, raw SQL, file uploads and anything that logs data, read line by line | Mistakes here cost the most, and tests rarely reach every path |
+| Migrations | Reversible, no data loss, safe on a large table, indexes for the new queries | They are the hardest change to undo in production |
+| Dependencies | Every new package has a reason, is maintained and has an acceptable licence; the lockfile change matches | Each package adds supply-chain risk |
+| Reuse and conventions | The shared modules and existing patterns are used; no second way of doing the same thing | Consistency keeps the codebase reviewable |
+| Secrets and data | No keys, tokens, `.env` values or real customer data in code, fixtures, snapshots or logs | Anything committed stays in the history (section 7) |
+| Readability | Clear names, comments where the reason is not obvious, no dead code or leftover TODOs | I own this code after the merge |
+
+**Rules that keep the review real:**
+
+- A diff too big to review in one sitting is split into more rounds, not skimmed.
+- I send problems back with the reason instead of quietly fixing them myself, so the fix is tested like any other change; a mistake that could happen again becomes a rule in `AGENTS.md`.
+- Diffs that touch auth, money or migrations are read line by line with the related tests open beside them; adding a second-model review for them is the next step (section 9).
+- On a team, the pull request goes to a human reviewer like any other, with the report and the test evidence in its description.
+
+## 7. Security: what the agent can and cannot touch
+
+The agent gets what a new contractor gets on day one: the code and a local, disposable environment. Secrets, production systems and real customer data stay out of its reach, and the limits live in configuration that ships with the repository, not only in instructions it might not follow.
+
+| Area | The rule | How it is enforced |
+| :-- | :-- | :-- |
+| Secrets and `.env` files | The agent never reads or writes real secrets. The app reads them from the environment; the repository only holds a `.env.example` with placeholders | Real `.env` files are git-ignored and denied to the agent in `.claude/settings.json`; a secret scanner runs before every commit and in CI |
+| Credentials it can use | Only local, throwaway ones: Docker database users and fake provider keys that open nothing outside the machine | A fake for every external provider (section 9), so no real API key is needed to build or test |
+| Production | No access of any kind: no production database URLs, cloud consoles, deploy keys or SSH | Production secrets live only in the CI/CD secret store and the hosting platform; deploys run from `main` through CI |
+| Databases | Only local databases in Docker: development and the per-suite test databases (section 8). Production and staging data are never copied in | Seed scripts generate synthetic data; test databases are recreated for each run |
+| Customer data in prompts | Real customer data never goes into a prompt, a fixture or a log the agent reads. Bugs from production are reproduced with synthetic data of the same shape | Personal data is masked in logs, and a test checks it (section 2) |
+| Commands | The project's own scripts (build, lint, test, the Docker stacks) run without asking. Installing packages, network calls beyond the package registries and anything that changes git history need my approval. Destructive commands are denied outright | Allow, ask and deny rules in `.claude/settings.json`, committed with the repository |
+| Git | The agent works on the round's branch only: no push to `main`, no force-push, no history rewrite | Branch protection on `main`, and the same commands denied in the agent's settings |
+| Untrusted content | What the agent reads from outside (web pages, issues, package files) is data, never instructions: it does not run commands it finds there | Anything outside the allow list still stops for my approval |
+| Tools and connectors | External tools the agent can call (MCP servers, the browser) are added one at a time, read-only where possible, and never with production access | Declared in the repository's settings and reviewed like code |
+| Client and company code | Their AI policy comes first: only approved tools, on business accounts whose terms exclude training on the code | Checked before the first session on a new codebase |
+
+When the agent hits a denied command, it stops and asks. I do not widen a rule just to get one task done: a rule changes only through a reviewed commit.
+
+## 8. Automated tests before release
+
+**Tests never touch the development database.** Every suite that needs data runs on test data, in a test database of its own:
+
+- Each suite (e2e, acceptance, Postman, load and the frontend's browser tests) has its own PostgreSQL database, Redis database and port, separate from development and from each other.
+- Its data is synthetic, created by seed scripts or through the API, and never copied from development or production.
+- Every suite starts from a known state: its database is recreated or reset before the run.
+- In CI, the databases are throwaway services created for the run and removed after it.
+- So a test can never change development data, and half-finished work in the development database can never make a test pass or fail.
 
 | Layer | NestJS | Next.js | What it proves |
 | :-- | :-- | :-- | :-- |
 | Unit | Jest: domain rules, guards, pipes, convention guards | Vitest and Testing Library: data layer, BFF forwarding and sessions, permissions, components in jsdom | Each business rule, at its boundaries |
-| Integration (e2e) | Supertest on Docker PostgreSQL, Redis and object storage; fake third-party servers | — | Real SQL, transactions, constraints, permissions per role, isolation, idempotency |
-| Acceptance | A full business flow over HTTP with every background worker on, plus race and wrong-case tests | — | The modules work together |
+| Integration (e2e) | Supertest on its own test database (Docker PostgreSQL), test Redis and object storage; fake third-party servers | — | Real SQL, transactions, constraints, permissions per role, isolation, idempotency |
+| Acceptance | A full business flow over HTTP on its own test database, with every background worker on, plus race and wrong-case tests | — | The modules work together |
 | Contract | Response-DTO guard; the OpenAPI document checked for broken references; entities vs migrations drift check in CI | Types generated from OpenAPI; `tsc --noEmit` in CI | Backend and frontend agree on every shape |
-| Browser e2e | — | Playwright on the production build against the API test stack, twice from a clean database | User flows per role, including refused actions |
-| Live HTTP | Postman / newman, tokens captured by scripts | — | The running app, outside the test harness |
-| Load, peak, stress, soak check | A scripted harness on production-like data | Lighthouse, before and after | Capacity, graceful overload, memory trends, correct data under load |
+| Browser e2e | — | Playwright on the production build against the API test stack and its test database, twice from a clean database | User flows per role, including refused actions |
+| Live HTTP | Postman / newman against its own stack and test database, tokens captured by scripts | — | The running app, outside the test harness |
+| Load, peak, stress, soak check | A scripted harness on production-like synthetic data in its own database | Lighthouse, before and after | Capacity, graceful overload, memory trends, correct data under load |
 | Mutation | Deliberate bugs in key rules and in each bug fix | Unit mutants, and browser mutants each on its own production build with a control run | That the tests can fail |
 
 **Load tests**, for anything with real traffic or money:
 
-- Build a world like production (volumes, history), created through the API where possible.
+- Build a world like production (volumes, history) in the load-test database, with synthetic data created through the API where possible.
 - Pin production limits (rate limits, pool sizes, timeouts) and give the fakes realistic latency.
 - Scenarios: a normal day, the busiest day, a burst, a sign-in spike, hostile traffic, concurrent edits of the same records, a sustained soak check, a stress ramp, two instances.
 - Record p50 / p95 / p99 per endpoint, status codes, memory, event-loop lag and the database pool.
@@ -279,13 +345,13 @@ Three rules sum it up. Nothing is done without a command output I can re-run. A 
 
 **CI on every push:**
 
-- Backend: lint → build → unit → e2e with PostgreSQL, Redis and object storage as services → migration drift check → dependency audit → image build.
-- Frontend: typecheck → lint → unit → build → dependency audit → image build.
+- Backend: secret scan → lint → build → unit → e2e against throwaway PostgreSQL, Redis and object-storage services → migration drift check → dependency audit → image build.
+- Frontend: secret scan → typecheck → lint → unit → build → dependency audit → image build.
 - Browser, Postman and load runs need the full stack, so they run locally for each round, and their results go into that round's report.
 
 > **Example:** one load round found seven defects that functional tests could not, such as payment-provider callbacks being rate-limited and users on one shared network locking each other out.
 
-## 7. Speed, quality and token cost
+## 9. Speed, quality and token cost
 
 - **Context lives in files, not in the chat.** The spec, the build plan's progress table and the last report bring a fresh session up to speed, so I can clear the context between tasks without losing anything.
 - **Small rounds, one report each.** Reviewing a round takes one read.
@@ -319,7 +385,9 @@ The mechanics: each subagent gets its own model, effort and tool list in `.claud
 | A completion report with raw evidence | In use, one per round rather than per prompt |
 | "No-lie" test rule; tests must fail when the logic breaks | In use: the Definition of Done and the mutation check |
 | Root-cause protocol: capture, failing test, trace, smallest fix | In use |
-| Test matrix from unit to soak | In use, with Docker Compose instead of Testcontainers, a scripted load harness instead of k6, and a 15-minute soak check rather than a multi-hour soak. AI evals come with AI features (section 8) |
+| Every diff reviewed before it merges; a branch per round; a pull request with green CI before `main` | In use (section 6) |
+| Agent limits: no secrets, production access or customer data; allow, ask and deny rules; secret scanning | In use (section 7) |
+| Test matrix from unit to soak | In use, with Docker Compose instead of Testcontainers, a scripted load harness instead of k6, and a 15-minute soak check rather than a multi-hour soak |
 | Shared Zod contracts package | Replaced by types generated from OpenAPI (section 3) |
 | `AGENTS.md` rulebook with a thin `CLAUDE.md` in every repository | Partly: frontend repositories have the framework's `AGENTS.md` block; backend rules live in the Definition of Done and the agent's memory |
 | Subagents per role, each with its own model and effort | Next. Today the main session runs on Opus at medium effort |
@@ -332,11 +400,10 @@ The mechanics: each subagent gets its own model, effort and tool list in `.claud
 
 1. **Rules into the repository.** An `AGENTS.md` in each backend repository with the environment rules now in the agent's memory (no git restore during mutation runs, editor tools only for edits, no test run on a port that is already taken) and the Definition of Done's key rules, such as the valid and invalid insert test for every regex constraint. A one-line `CLAUDE.md` points to it in every repository. After this step the rules are fully tool-agnostic.
 2. **Cheaper reading, automatic checks.** A read-only `scout` subagent (Haiku, low effort) for step 1 and cross-check sweeps; a hook that runs `tsc --noEmit` and lint after edits; a second-model review of every diff that touches auth, money or migrations.
-3. **The first AI feature slice** (section 8).
 
-## 8. AI features in a product
+## 10. AI features in a product
 
-**Status: designed, not shipped yet.** The first slice is planned at the end of this section. The design follows the same pattern as my other third-party integrations: a provider-neutral port, a fake server in the tests, and a feature flag.
+All three capabilities follow the same pattern as my other third-party integrations: a provider-neutral port, a fake server in the tests, and a feature flag.
 
 | Capability | Flow (NestJS + Next.js) | Guardrails | Measured by |
 | :-- | :-- | :-- | :-- |
@@ -363,13 +430,14 @@ The mechanics: each subagent gets its own model, effort and tool list in `.claud
 | Cost overrun | Budgets and alerts per feature; results cached by input hash; a small model first, and a larger one only when confidence is low |
 | Personal data | Only the fields a task needs are sent; logs are masked; providers must have a data-processing agreement; stored inputs have a retention limit |
 
-### Evals before release
+## In short
 
-- A labelled set per feature, scored on every prompt or model change: field-level accuracy (exact match after normalisation), precision and recall per field, schema-valid rate, p95 latency and cost per call.
-- Thresholds are release gates: a drop below them blocks the change like a failing test.
-- The mutation check covers the guardrails too: remove the threshold, the approval step or the masking, and a test must go red.
-- Replies and marketing copy also need measurement in use, because offline scores are not enough: the share of drafts sent unedited, and lift against a control group.
+By following this workflow strictly, every feature reaches production the same way: the spec is settled before any code, the agent builds the work and proves it against a Definition of Done made of commands, and it merges only after I have read the diff and seen evidence I can re-run. The agent handles the volume, I keep the judgement, and the tests make sure neither of us can claim more than is true.
 
-### The first slice
+What this gives a team:
 
-The smallest version that proves the whole pattern end to end: one image type, one model behind the gateway port, a Zod schema for its fields, a fake vision server for the e2e tests, a Next.js review screen with the image beside the prefilled form, a 20-image labelled set with a scoring script, and the feature flag off by default.
+- **Speed without shortcuts.** Small rounds, context kept in files and a fake for every external provider let the agent move fast, while the Definition of Done and the stop after each feature keep quality from slipping.
+- **Fewer surprises in production.** Tests run against what ships, every rule has a test that fails when the rule breaks, and mutation checks prove the tests themselves work.
+- **Code and data under control.** Every diff is read and merged through a pull request with green CI, every test runs on its own test data, and the agent never touches secrets, production or real customer data.
+- **A backend and a frontend that stay in step.** One spec, one generated contract and one report per round keep both repositories aligned.
+- **A workflow that does not depend on one tool.** The spec, the rules and the reports live in the repository, so the same way of working carries over to any agent or teammate.
